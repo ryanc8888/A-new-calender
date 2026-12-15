@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pocket Quest</title>
+<meta name="description" content="A gamified to-do list and calendar: finish quests, earn coins (with a daily cap), open collectible packs and trade silly stocks.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🪙%3C/text%3E%3C/svg%3E">
+<style>
+:root{--ink:#1b1b2f;--bg:#e4dbff;--pink:#ff6b9d;--yel:#ffd23f;--mint:#3ddc97;--blue:#4cc9f0;--pur:#b388ff;--gray:#d9dce3}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:radial-gradient(#1b1b2f22 1.5px,transparent 1.5px) 0 0/22px 22px,var(--bg);font:700 16px/1.4 ui-rounded,"Trebuchet MS","Segoe UI",system-ui,sans-serif}
+.wrap{max-width:780px;margin:0 auto;padding:16px 14px 40px;display:grid;gap:14px}
+.box{background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);padding:14px}
+h1,h2,h3{margin:0;font-weight:900}h1{font-size:28px;transform:rotate(-1.5deg)}h2{font-size:20px;margin-bottom:10px}h3{font-size:17px}
+small{font-weight:700;opacity:.65}
+button{font:inherit;font-weight:900;color:var(--ink);background:var(--yel);border:3px solid var(--ink);border-radius:12px;padding:7px 13px;cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+button:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+button:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:3px 3px 0 var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid var(--pink);outline-offset:2px}
+.alt{background:var(--pink)}
+#head{display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:var(--yel)}
+#head h1{flex:1}
+.chip{background:#fff;border:3px solid var(--ink);border-radius:99px;padding:3px 14px;font-size:20px}
+.meter{flex-basis:100%;position:relative;height:26px;border:3px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden}
+.meter i{position:absolute;inset:0 auto 0 0;background:repeating-linear-gradient(45deg,var(--mint) 0 10px,#7af0bd 10px 20px);transition:width .5s}
+.meter span{position:relative;display:block;text-align:center;font-size:13px;line-height:20px}
+#tabs{display:flex;gap:10px}#tabs button{flex:1;background:#fff}#tabs .on{background:var(--pink)}
+.wkhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.day{display:flex;flex-direction:column;align-items:center;padding:6px 0;background:#fff;box-shadow:2px 2px 0 var(--ink);font-size:18px}
+.day small{font-size:11px}.day span{font-size:11px;height:14px}
+.day.sel{background:var(--blue)}.day.now b{background:var(--yel);border-radius:8px;padding:0 6px}
+.add{display:flex;gap:8px;flex-wrap:wrap}
+input,select{font:inherit;font-weight:700;color:var(--ink);border:3px solid var(--ink);border-radius:12px;padding:8px 10px;background:#fff}
+input{flex:1;min-width:140px}
+ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+li{display:flex;align-items:center;gap:10px;border:3px solid var(--ink);border-radius:14px;padding:8px 10px;background:#fffbe9}
+li span{flex:1;word-break:break-word}
+li em{font-style:normal;font-size:13px;background:var(--yel);border:2px solid var(--ink);border-radius:99px;padding:1px 9px;white-space:nowrap}
+li.done{background:#d9fbe9}li.done span{text-decoration:line-through;opacity:.6}li.done em{background:var(--mint)}
+.chk{width:34px;height:34px;padding:0;border-radius:50%;background:#fff;font-size:18px}.done .chk{background:var(--mint)}
+.x{padding:2px 8px;background:#fff;box-shadow:none}
+.empty{justify-content:center;border-style:dashed;opacity:.7}
+.hint{margin:10px 0 0;font-size:14px;opacity:.85}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.pack{text-align:center;background:var(--c);display:grid;gap:6px;justify-items:center}
+.big{font-size:56px;animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px) rotate(4deg)}}
+.coll{display:flex;flex-wrap:wrap;gap:8px}
+.it{position:relative;width:54px;height:54px;border:3px solid var(--ink);border-radius:12px;background:var(--c);display:grid;place-items:center;font-size:28px}
+.it.no{background:#eee;filter:grayscale(1);opacity:.5}
+.it sup{position:absolute;right:3px;bottom:1px;font-size:11px;font-weight:900}
+.stk h3{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.px{font-size:34px;font-weight:900}.px small{font-size:14px;margin-left:8px;opacity:1}
+.up{color:#119a5b}.dn{color:#e63946}
+.stk svg{display:block;width:100%;height:60px;background:#f4f6ff;border-radius:10px;border:2px solid var(--ink);margin:6px 0}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.btns button{padding:6px}
+.sum{display:flex;justify-content:space-around;text-align:center;background:var(--blue)}.sum b{display:block;font-size:24px}
+.ovb{position:fixed;inset:0;background:#1b1b2fcc;display:grid;place-items:center;z-index:50;text-align:center}
+.cards{display:flex;gap:12px;justify-content:center;margin:14px 0}
+.card{width:92px;height:124px;background:var(--c);border:3px solid var(--ink);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:46px;box-shadow:3px 3px 0 var(--ink);animation:flip .6s both}
+.card small{font-size:12px;opacity:1}
+@keyframes flip{from{transform:rotateY(90deg) scale(.4);opacity:0}}
+.fly{position:fixed;z-index:99;font-size:28px;font-weight:900;text-shadow:2px 2px 0 #fff;pointer-events:none;transform:translate(-50%,-50%);animation:fly 1s ease-out forwards}
+@keyframes fly{to{transform:translate(-50%,-150px);opacity:0}}
+.cf{position:fixed;z-index:99;font-style:normal;pointer-events:none;animation:cf .9s ease-out forwards}
+@keyframes cf{to{transform:translate(var(--x),var(--y)) rotate(360deg);opacity:0}}
+#toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,90px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;transition:.3s;z-index:60;max-width:90vw;text-align:center}
+#toast.show{transform:translate(-50%,0)}
+footer{text-align:center;font-size:13px;opacity:.75}footer button{font-size:12px;padding:2px 8px;box-shadow:none;background:#fff}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="box" id="head"></header>
+  <nav id="tabs"></nav>
+  <main id="view" style="display:grid;gap:14px"></main>
+  <footer>Progress saves in your browser. <button data-a="reset">Reset game</button></footer>
+</div>
+<div id="ov"></div><div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),K='pocket-quest-v1',CAP=100,BASE=[5,10,20],LV=['🌱','🔥','💀'];
+const pad=n=>String(n).padStart(2,'0'),key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=k=>{const[a,b,c]=k.split('-');return new Date(+a,b-1,+c)},today=()=>key(new Date());
+const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+S=S||{tasks:[],earned:{},coins:30,inv:{},hold:{},px:{}};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+let tab='quests',sel=today();
+
+/* ---- shop data ---- */
+const PK=[
+ {n:'Starter Pack',e:'📦',c:60,w:[70,25,5,0],col:'--mint',o:'Mostly commons, a shot at rares'},
+ {n:'Shiny Pack',e:'🎁',c:200,w:[40,40,17,3],col:'--blue',o:'Rares are normal, epics happen'},
+ {n:'Mythic Pack',e:'🔮',c:500,w:[10,40,40,10],col:'--pur',o:'Epic-heavy, real legendary odds'}];
+const POOL=[['🍕','🍩','🌮','🧦','🎈','🍄','🐥','🪴'],['🦊','🐙','🎸','🚀','🧁','🦄'],['🐉','👾','🛸','🍀','🧿'],['👑','💎','🌈','🏆']];
+const RN=['Common','Rare','Epic','Legendary'],RC=['--gray','--blue','--pur','--yel'];
+
+/* ---- stock data: symbol, name, emoji, volatility, home price ---- */
+const ST=[['BAGL','Bagel Co.','🥯',.05,40],['MEME','Meme Labs','🐸',.13,25],['CATZ','Cat Café Inc.','🐱',.08,60],['MOON','Moon Cheese','🧀',.10,35],['ZZZ','Nap Industries','😴',.04,50]];
+const tick=()=>ST.forEach(([s,,,v,b])=>{const h=S.px[s]||(S.px[s]=[b]),p=h.at(-1);h.push(Math.max(3,p*(1+(Math.random()-.5)*2*v)+(b-p)*.02));if(h.length>40)h.shift()});
+if(!S.px.BAGL)for(let i=0;i<30;i++)tick();
+const P=s=>Math.round(S.px[s].at(-1));
+const nw=()=>S.coins+ST.reduce((a,[s])=>a+(S.hold[s]?S.hold[s].q*P(s):0),0);
+
+const live=([s])=>{const h=S.px[s],p=P(s),pv=h.at(-2),ch=(h.at(-1)-pv)/pv*100,lo=Math.min(...h),hi=Math.max(...h),
+ pts=h.map((v,i)=>(i/(h.length-1)*100).toFixed(1)+','+(30-(v-lo)/(hi-lo||1)*28).toFixed(1)).join(' '),
+ o=S.hold[s],q=o?o.q:0,pl=q?q*p-o.cost:0;
+ return `<div class="px">🪙 ${p}<small class="${ch>=0?'up':'dn'}">${ch>=0?'▲':'▼'} ${Math.abs(ch).toFixed(1)}%</small></div>
+ <svg viewBox="0 0 100 32" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="${h.at(-1)>=h[0]?'#1fb36f':'#e63946'}" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
+ <div>You own <b>${q}</b>${q?` · <span class="${pl>=0?'up':'dn'}">${pl>=0?'+':''}${Math.round(pl)} 🪙</span>`:''}</div>`};
+
+/* ---- views ---- */
+const Q=()=>{const t=today(),d0=pd(sel),mon=new Date(d0);mon.setDate(d0.getDate()-(d0.getDay()+6)%7);
+ let days='';
+ for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(mon.getDate()+i);const k=key(d),ts=S.tasks.filter(x=>x.d===k),dn=ts.length&&ts.every(x=>x.done);
+  days+=`<button class="day${k===sel?' sel':''}${k===t?' now':''}" data-a="day" data-v="${k}"><small>${d.toLocaleDateString(undefined,{weekday:'short'})}</small><b>${d.getDate()}</b><span>${dn?'✅':ts.length?'•'.repeat(Math.min(ts.length,3)):''}</span></button>`}
+ const list=S.tasks.filter(x=>x.d===sel),n=S.tasks.filter(x=>x.on===t&&x.done).length,m=Math.min(2,1+.2*n),e=S.earned[t]||0;
+ return `<section class="box"><div class="wkhead"><button data-a="wk" data-v="-1" aria-label="Previous week">◀</button><b>${d0.toLocaleDateString(undefined,{month:'long',year:'numeric'})}</b><button data-a="wk" data-v="1" aria-label="Next week">▶</button></div><div class="week">${days}</div></section>
+ <section class="box"><h2>${sel===t?'Today':pd(sel).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})}</h2>
+ <div class="add"><input id="nt" placeholder="New quest…" maxlength="80"><select id="lv" aria-label="Difficulty"><option value="0">🌱 Easy · 5</option><option value="1">🔥 Medium · 10</option><option value="2">💀 Boss · 20</option></select><button data-a="add">+ Add quest</button></div>
+ <p class="hint">${e>=CAP?'🏆 Daily cap hit! Quests still count, coins are back tomorrow.':`Combo <b>×${m.toFixed(1)}</b> on your next quest. Each quest finished today adds +0.2 (max ×2).`}</p>
+ <ul>${list.map(x=>`<li class="${x.done?'done':''}"><button class="chk" data-a="tog" data-v="${x.id}" aria-label="Toggle quest">${x.done?'✓':''}</button><span>${esc(x.t)}</span><em>${x.done?'+'+x.pts+' 🪙':LV[x.lv]+' '+BASE[x.lv]}</em><button class="x" data-a="del" data-v="${x.id}" aria-label="Delete quest">✕</button></li>`).join('')||'<li class="empty">No quests yet. Add one above ✨</li>'}</ul></section>`};
+
+const H=()=>{const all=POOL.flat(),have=all.filter(e=>S.inv[e]).length;
+ return `<p class="hint" style="margin:0">Each pack has 3 collectibles. Spend coins, fill the collection.</p>
+ <div class="grid">${PK.map((p,i)=>`<article class="box pack" style="--c:var(${p.col})"><div class="big">${p.e}</div><h3>${p.n}</h3><small>${p.o}</small><button data-a="pack" data-v="${i}" ${S.coins<p.c?'disabled':''}>Open · 🪙 ${p.c}</button></article>`).join('')}</div>
+ <section class="box"><h2>Collection <small>${have}/${all.length}</small></h2><div class="coll">${POOL.map((r,t)=>r.map(e=>`<div class="it${S.inv[e]?'':' no'}" style="--c:var(${RC[t]})" title="${RN[t]}">${S.inv[e]?e:'❔'}${S.inv[e]>1?`<sup>×${S.inv[e]}</sup>`:''}</div>`).join('')).join('')}</div></section>`};
+
+const M=()=>`<section class="box sum"><div><small>Cash</small><b>🪙 ${S.coins}</b></div><div><small>Net worth</small><b>🪙 <span id="nw">${nw()}</span></b></div></section>
+ <p class="hint" style="margin:0">Prices wiggle every 3 seconds. Buy low, sell high, try not to panic. 🧻🙌</p>
+ <div class="grid">${ST.map(x=>`<article class="box stk"><h3>${x[2]} ${x[0]} <small>${x[1]}</small></h3><div id="L-${x[0]}">${live(x)}</div><div class="btns"><button data-a="buy" data-v="${x[0]}:1">Buy 1</button><button data-a="buy" data-v="${x[0]}:5">Buy 5</button><button class="alt" data-a="sell" data-v="${x[0]}:1">Sell 1</button><button class="alt" data-a="sell" data-v="${x[0]}:all">Sell all</button></div></article>`).join('')}</div>`;
+
+const paint=()=>{const e=S.earned[today()]||0;
+ $('#head').innerHTML=`<h1>🪙 Pocket Quest</h1><div class="chip"><b>${S.coins}</b> coins</div><div class="meter"><i style="width:${Math.min(100,e/CAP*100)}%"></i><span>Today's coins ${e}/${CAP}</span></div>`;
+ $('#tabs').innerHTML=[['quests','📅 Quests'],['shop','🎁 Shop'],['market','📈 Market']].map(([k,l])=>`<button class="${k===tab?'on':''}" data-a="tab" data-v="${k}">${l}</button>`).join('');
+ $('#view').innerHTML={quests:Q,shop:H,market:M}[tab]()};
+
+/* ---- fx ---- */
+const toast=m=>{const t=$('#toast');t.textContent=m;t.className='show';clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='',2400)};
+const burst=(el,txt)=>{const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,f=document.createElement('b');
+ f.className='fly';f.textContent=txt;f.style.left=x+'px';f.style.top=y+'px';document.body.append(f);setTimeout(()=>f.remove(),1000);
+ const E=['🎉','⭐','✨','🪙','💖'];
+ for(let i=0;i<10;i++){const s=document.createElement('i');s.className='cf';s.textContent=E[i%5];
+  s.style.cssText=`left:${x}px;top:${y}px;--x:${(Math.random()-.5)*280}px;--y:${-50-Math.random()*170}px`;document.body.append(s);setTimeout(()=>s.remove(),900)}};
+
+/* ---- actions ---- */
+const A={
+ tab:v=>{tab=v;paint()},
+ day:v=>{sel=v;paint()},
+ wk:v=>{const d=pd(sel);d.setDate(d.getDate()+7*v);sel=key(d);paint()},
+ add:()=>{const i=$('#nt'),t=i.value.trim();if(!t)return i.focus();
+  S.tasks.push({id:Math.random().toString(36).slice(2),t,d:sel,lv:+$('#lv').value,done:0});save();paint();$('#nt').focus()},
+ del:v=>{S.tasks=S.tasks.filter(x=>x.id!==v);save();paint()},
+ tog:(v,b)=>{const x=S.tasks.find(x=>x.id===v),t=today();
+  if(!x.done){
+   if(x.d>t)return toast('That quest is in the future. Come back on the day! ⏳');
+   const n=S.tasks.filter(y=>y.on===t&&y.done).length,raw=Math.round(BASE[x.lv]*Math.min(2,1+.2*n)),g=Math.max(0,Math.min(raw,CAP-(S.earned[t]||0)));
+   Object.assign(x,{done:1,pts:g,on:t});S.coins+=g;S.earned[t]=(S.earned[t]||0)+g;
+   burst(b,g?'+'+g+' 🪙':'Cap hit!');
+   if(!g)toast('Daily cap reached. No more coins today, go trade some stocks! 📈');
+  }else{
+   if(S.coins<x.pts)return toast('You already spent those coins!');
+   S.coins-=x.pts;S.earned[x.on]-=x.pts;Object.assign(x,{done:0,pts:0,on:null});
+  }
+  save();paint()},
+ pack:v=>{const p=PK[v];if(S.coins<p.c)return toast('Not enough coins 🪙');S.coins-=p.c;
+  const got=[0,1,2].map(()=>{let r=Math.random()*100,t=0;while(t<3&&r>=p.w[t]){r-=p.w[t];t++}
+   const e=POOL[t][Math.random()*POOL[t].length|0];S.inv[e]=(S.inv[e]||0)+1;return[e,t]});
+  save();paint();
+  $('#ov').innerHTML=`<div class="ovb" data-a="close"><div class="box"><h2>${p.e} ${p.n} opened!</h2><div class="cards">${got.map(([e,t],i)=>`<div class="card" style="--c:var(${RC[t]});animation-delay:${i*.35}s">${e}<small>${RN[t]}</small></div>`).join('')}</div><small>Tap anywhere to close</small></div></div>`},
+ close:()=>{$('#ov').innerHTML=''},
+ buy:v=>{const[s,q]=v.split(':'),c=P(s)*q;if(S.coins<c)return toast('Not enough coins 🪙');
+  S.coins-=c;const o=S.hold[s]||(S.hold[s]={q:0,cost:0});o.q+=+q;o.cost+=c;save();paint()},
+ sell:v=>{const[s,q]=v.split(':'),o=S.hold[s];if(!o||!o.q)return toast('Nothing to sell yet!');
+  const n=q==='all'?o.q:Math.min(+q,o.q);S.coins+=n*P(s);o.cost*=1-n/o.q;o.q-=n;if(!o.q)delete S.hold[s];save();paint()},
+ reset:()=>{if(confirm('Wipe all progress and start over?')){try{localStorage.removeItem(K)}catch(e){}location.reload()}}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.v,b)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nt')A.add()});
+
+paint();
+setInterval(()=>{tick();save();if(tab==='market'){ST.forEach(x=>{const el=$('#L-'+x[0]);if(el)el.innerHTML=live(x)});$('#nw').textContent=nw()}},3000);
+</script>
+</body>
+</html>
